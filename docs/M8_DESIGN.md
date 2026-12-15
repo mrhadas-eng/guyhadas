@@ -333,6 +333,8 @@ attributionConfidence: low | medium | high | not_applicable
 
 ## 9. Data sources
 
+> **Update 2026-12-15 (M8a, `docs/M8A_IMPLEMENTATION_NOTES.md`):** page-level GA4 is no longer deferred; M8a stores GA4 per landing page per day (sessions, key events, `generate_lead`) and Search Console generative-AI data per page per day. M8b should read these instead of calling the APIs again.
+
 | Source | Status | M8 use |
 |---|---|---|
 | Search Console Search Analytics (page × date, query × page × date, filtered to experiment pages; property × date for the site trend) | **available now**: the existing service-account connection and `googleSearchConsole.js` adapter, extended with filters and the `date` dimension | all SEO dimensions; before / after / site trend / year over year |
@@ -349,6 +351,8 @@ attributionConfidence: low | medium | high | not_applicable
 ---
 
 ## 10. History gap (#40): the minimum M8 needs
+
+> **Update 2026-12-15 (M8a):** the site-wide query × page history rejected below now exists, per day, capped and immutable (`gscDailyPages`, `gscDailyQueryPage`). The size concern does not hold for the sites in scope, and the APIs are free. M8b builds `impactObservations` from it.
 
 | Need | M8 approach | Rejected / deferred |
 |---|---|---|

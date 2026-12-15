@@ -2155,7 +2155,7 @@ Boundary: M7 never measures outcomes, sets signal states (NO_SIGNAL_YET … FAIL
 
 ### M8 — Measurement **(CURRENT MILESTONE — design in owner review)**
 
-**Status: DESIGN ONLY (`docs/M8_DESIGN.md`, `docs/M8_IMPLEMENTATION_BRIEF.md`); not implemented.** Live M8 acceptance depends on M7's final live acceptance; M8 deploy depends on the runtime migration in #35.
+**Status: DESIGN ONLY (`docs/M8_DESIGN.md`, `docs/M8_IMPLEMENTATION_BRIEF.md`); not implemented.** **M8a (measurement foundations) implemented, not deployed (2026-12-15, `docs/M8A_IMPLEMENTATION_NOTES.md`):** daily immutable history of Search Console (totals, page, query × page, generative AI per page) and GA4 per landing page with `generate_lead`, free APIs through the governor, explicit button only. It extends M8 design §9 and §10 (page-level GA4, site-wide query × page history) and closes the data gap in #40. Live M8 acceptance depends on M7's final live acceptance; M8 deploy depends on the runtime migration in #35.
 
 - after-measurement (immutable `impactObservations`, Search Console page × date, final data only) and after-snapshot (new immutable baseline, linked; the before-snapshot is never modified)
 - pre/post comparison against the site trend (experiment pages excluded) and year over year where available — analytic thresholds, no statistical claims

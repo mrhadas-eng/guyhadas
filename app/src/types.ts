@@ -1087,3 +1087,88 @@ export const MISSING_LABELS: Record<string, string> = {
   associated_page_not_in_crawl: "דף משויך לא נסרק",
   serp_context_not_available: "אין נתוני SERP"
 };
+
+// --- M8a measurement history (functions/measurementHistoryStore.js) ---
+// Immutable day documents, one per business per date (Search Console date,
+// Pacific time; GA4 date, the property's time zone). Read-only in the app.
+
+export interface GscDailyPageRow {
+  page: string;
+  path: string;
+  pageKey: string; // host + path, joins with GA4 landing pages
+  clicks: number;
+  impressions: number;
+  ctr: number;
+  position: number;
+}
+
+export interface GscDailyPages {
+  id: string;
+  businessId: string;
+  date: string;
+  siteUrl: string;
+  siteTotals: { clicks: number; impressions: number; ctr: number; position: number };
+  pages: GscDailyPageRow[];
+  pageCount: number;
+  queryPageRowCount: number;
+  possiblyTruncated: boolean;
+  noData: boolean;
+  createdAtMs: number;
+}
+
+export interface GscDailyGenAi {
+  id: string;
+  businessId: string;
+  date: string;
+  pages: { page: string; path: string; pageKey: string; clicks: number; impressions: number; ctr: number }[];
+  totals: { clicks: number; impressions: number };
+  noData: boolean;
+}
+
+export interface Ga4DailyLandingRow {
+  landingPage: string;
+  hostName: string;
+  path: string;
+  pageKey: string;
+  channel: string;
+  sessions: number;
+  engagedSessions: number;
+  keyEvents: number;
+  generateLeadEvents: number;
+}
+
+export interface Ga4DailyLandingPages {
+  id: string;
+  businessId: string;
+  date: string;
+  rows: Ga4DailyLandingRow[];
+  totals: { sessions: number; engagedSessions: number; keyEvents: number; generateLeadEvents: number; organicSessions: number; organicGenerateLeadEvents: number };
+  noData: boolean;
+}
+
+export interface MeasurementSourceSummary {
+  source: "gsc" | "genAi" | "ga4";
+  label: string;
+  status: "complete" | "partial" | "stopped" | "not_available" | "failed";
+  reason: string | null;
+  blockedReason?: string | null;
+  eligibleDays?: number;
+  alreadyStored?: number;
+  stored: number;
+  remainingAfterRun?: number;
+  providerCalls: number;
+  cacheHits: number;
+  skippedNotFinal?: number;
+  truncatedDays?: string[];
+}
+
+export interface MeasurementHistoryRun {
+  id: string;
+  businessId: string;
+  startedAtMs: number;
+  completedAtMs: number;
+  window: { startDate: string; endDate: string; lagDays: number; days: number };
+  sources: MeasurementSourceSummary[];
+  providerCalls: number;
+  costUsd: number;
+}

@@ -42,7 +42,11 @@ import type {
   ImpactPrediction,
   SeoChangeEvent,
   SeoExperiment,
-  TrackingRun
+  TrackingRun,
+  GscDailyPages,
+  GscDailyGenAi,
+  Ga4DailyLandingPages,
+  MeasurementHistoryRun
 } from "../types";
 
 // How much history the Traffic/Search trend charts load. Milestone 3's
@@ -541,4 +545,33 @@ export function listenLatestSemrushBalanceSnapshot(cb: (snap: { checkedAt: strin
     // e.g. rules not deployed yet: treat as "no evidence" (לא נבדק), never as connected
     () => cb(null)
   );
+}
+
+// --- M8a measurement history (read-only; written by
+// visibilitySyncMeasurementHistory). Equality-only queries, so no composite
+// index; sorted by date here. One small doc per day.
+
+function listenByBusiness<T extends { id: string }>(name: string, businessId: string, sortKey: (t: T) => string | number, cb: (items: T[]) => void): Unsubscribe {
+  const q = query(collection(db, name), where("businessId", "==", businessId));
+  return onSnapshot(q, (snap) => {
+    const items = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<T, "id">) }) as T);
+    items.sort((a, b) => (sortKey(a) < sortKey(b) ? -1 : sortKey(a) > sortKey(b) ? 1 : 0));
+    cb(items);
+  });
+}
+
+export function listenGscDailyPages(businessId: string, cb: (days: GscDailyPages[]) => void): Unsubscribe {
+  return listenByBusiness<GscDailyPages>("gscDailyPages", businessId, (d) => d.date, cb);
+}
+
+export function listenGscDailyGenAi(businessId: string, cb: (days: GscDailyGenAi[]) => void): Unsubscribe {
+  return listenByBusiness<GscDailyGenAi>("gscDailyGenAi", businessId, (d) => d.date, cb);
+}
+
+export function listenGa4DailyLandingPages(businessId: string, cb: (days: Ga4DailyLandingPages[]) => void): Unsubscribe {
+  return listenByBusiness<Ga4DailyLandingPages>("ga4DailyLandingPages", businessId, (d) => d.date, cb);
+}
+
+export function listenMeasurementHistoryRuns(businessId: string, cb: (runs: MeasurementHistoryRun[]) => void): Unsubscribe {
+  return listenByBusiness<MeasurementHistoryRun>("measurementHistoryRuns", businessId, (r) => r.startedAtMs, cb);
 }

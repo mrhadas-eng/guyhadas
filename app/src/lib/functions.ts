@@ -1,6 +1,6 @@
 import { auth } from "../firebase";
 import { requestSemrushBalance, type SemrushBalanceResult } from "./semrushBalance";
-import type { Ga4SnapshotData, SearchConsoleSnapshotData, CrawlReport, CostControlDecision, SeedBuildResult, SeedRef, MarketDemand } from "../types";
+import type { MeasurementSourceSummary, Ga4SnapshotData, SearchConsoleSnapshotData, CrawlReport, CostControlDecision, SeedBuildResult, SeedRef, MarketDemand } from "../types";
 
 // Thin wrapper around the Visibility OS Cloud Functions (functions/visibility.js,
 // Milestone 2+). Same deployment shape as the existing public-site functions
@@ -339,4 +339,20 @@ export interface KeywordMetricsResult {
 
 export function enrichKeywordMetrics(businessId: string, topicId: string, query: string): Promise<KeywordMetricsResult> {
   return callFunction<KeywordMetricsResult>("visibilityEnrichKeywordMetrics", { businessId, topicId, query, country: "IL", confirmPaidCall: true });
+}
+
+// --- M8a measurement history ---
+// Explicit button only. Free Google APIs (Search Console, GA4) through the
+// governor: stored days are never fetched again.
+
+export interface MeasurementHistoryResult {
+  status: "done" | "already_running";
+  runId: string | null;
+  window: { startDate: string; endDate: string; lagDays: number; days: number } | null;
+  sources: MeasurementSourceSummary[];
+  providerCalls: number;
+}
+
+export function syncMeasurementHistory(businessId: string): Promise<MeasurementHistoryResult> {
+  return callFunction<MeasurementHistoryResult>("visibilitySyncMeasurementHistory", { businessId });
 }

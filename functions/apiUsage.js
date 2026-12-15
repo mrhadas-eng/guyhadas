@@ -123,6 +123,9 @@ async function sumUsage({ provider, operation, businessId, sinceMs, untilMs = nu
   // same field as the lower bound, so the existing composite index serves it
   if (untilMs != null) query = query.where("retrievedAtMs", "<", untilMs);
   if (businessId) query = query.where("businessId", "==", businessId);
+  // Projection: quota counting needs four small fields, never the cached
+  // `result` payloads (M8a ledger rows can hold a whole day of rows).
+  query = query.select("providerCalled", "status", "actualCostUsd", "estimatedCostUsd");
   const snap = await query.get();
   const real = snap.docs.map((d) => d.data()).filter(reachedProvider);
   return {
