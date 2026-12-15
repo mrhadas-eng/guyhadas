@@ -31,20 +31,24 @@ const assert = require("assert");
 // collection(...).where(==/>=...).orderBy(...).limit(...).get(), plus
 // collection(...).add(...) and collection(...).doc(id).get()/.set(merge).
 class FakeQuery {
-  constructor(docs, filters = [], order = null, limitN = null) {
+  constructor(docs, filters = [], order = null, limitN = null, fields = null) {
+    this.fields = fields;
     this.docs = docs;
     this.filters = filters;
     this.order = order;
     this.limitN = limitN;
   }
   where(field, op, value) {
-    return new FakeQuery(this.docs, [...this.filters, { field, op, value }], this.order, this.limitN);
+    return new FakeQuery(this.docs, [...this.filters, { field, op, value }], this.order, this.limitN, this.fields);
   }
   orderBy(field, dir) {
-    return new FakeQuery(this.docs, this.filters, { field, dir }, this.limitN);
+    return new FakeQuery(this.docs, this.filters, { field, dir }, this.limitN, this.fields);
   }
   limit(n) {
-    return new FakeQuery(this.docs, this.filters, this.order, n);
+    return new FakeQuery(this.docs, this.filters, this.order, n, this.fields);
+  }
+  select(...fields) {
+    return new FakeQuery(this.docs, this.filters, this.order, this.limitN, fields);
   }
   async get() {
     let result = this.docs.filter((d) =>
@@ -63,7 +67,8 @@ class FakeQuery {
       });
     }
     if (this.limitN != null) result = result.slice(0, this.limitN);
-    return { empty: result.length === 0, docs: result.map((d) => ({ id: d.id, data: () => d.data })) };
+    const project = (data) => (this.fields ? Object.fromEntries(this.fields.filter((f) => f in data).map((f) => [f, data[f]])) : data);
+    return { empty: result.length === 0, docs: result.map((d) => ({ id: d.id, data: () => project(d.data) })) };
   }
 }
 

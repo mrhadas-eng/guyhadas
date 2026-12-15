@@ -113,7 +113,9 @@ async function fetchGa4Snapshot(businessId, propertyId) {
       metrics: [
         { name: "sessions" },
         { name: "totalUsers" },
-        { name: "conversions" },
+        // "conversions" was renamed "keyEvents" in the GA4 Data API
+        // (2024-05); the stored field keeps its old name for the existing UI.
+        { name: "keyEvents" },
         { name: "engagementRate" }
       ],
       dimensions: [{ name: "sessionDefaultChannelGroup" }]
@@ -143,7 +145,8 @@ async function fetchGa4Snapshot(businessId, propertyId) {
   const snapshotData = {
     sessions,
     totalUsers,
-    conversions,
+    conversions, // = GA4 key events (see the metric above)
+    keyEvents: conversions,
     engagementRate: sessions > 0 ? engagementWeighted / sessions : 0,
     byChannel: byChannel.slice(0, 10)
   };

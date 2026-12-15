@@ -71,20 +71,24 @@ function createFakeFirestore({ indexes } = {}) {
   const docsFor = (name) => collections[name] || (collections[name] = []);
 
   class FakeQuery {
-    constructor(collection, filters = [], order = null, limitN = null) {
-      Object.assign(this, { collection, filters, order, limitN });
+    constructor(collection, filters = [], order = null, limitN = null, fields = null) {
+      Object.assign(this, { collection, filters, order, limitN, fields });
     }
     where(field, op, value) {
-      return new FakeQuery(this.collection, [...this.filters, { field, op, value }], this.order, this.limitN);
+      return new FakeQuery(this.collection, [...this.filters, { field, op, value }], this.order, this.limitN, this.fields);
     }
     orderBy(field, dir = "asc") {
-      return new FakeQuery(this.collection, this.filters, { field, dir }, this.limitN);
+      return new FakeQuery(this.collection, this.filters, { field, dir }, this.limitN, this.fields);
     }
     limit(n) {
-      return new FakeQuery(this.collection, this.filters, this.order, n);
+      return new FakeQuery(this.collection, this.filters, this.order, n, this.fields);
+    }
+    // projection, like Firestore's Query.select(): only these fields come back
+    select(...fields) {
+      return new FakeQuery(this.collection, this.filters, this.order, this.limitN, fields);
     }
     async get() {
-      queryLog.push({ collection: this.collection, filters: this.filters.map((f) => `${f.field}${f.op}`), order: this.order });
+      queryLog.push({ collection: this.collection, filters: this.filters.map((f) => `${f.field}${f.op}`), order: this.order, fields: this.fields });
       queryCount++;
       if (failAfter !== null && queryCount > failAfter) {
         throw new Error("UNAVAILABLE: simulated Firestore outage");
@@ -113,7 +117,8 @@ function createFakeFirestore({ indexes } = {}) {
         rows = [...rows].sort((a, b) => (dir === "desc" ? b.data[field] - a.data[field] : a.data[field] - b.data[field]));
       }
       if (this.limitN != null) rows = rows.slice(0, this.limitN);
-      return { empty: rows.length === 0, docs: rows.map((d) => ({ id: d.id, data: () => d.data })) };
+      const project = (data) => (this.fields ? Object.fromEntries(this.fields.filter((f) => f in data).map((f) => [f, data[f]])) : data);
+      return { empty: rows.length === 0, docs: rows.map((d) => ({ id: d.id, data: () => project(d.data) })) };
     }
   }
 

@@ -124,6 +124,40 @@ module.exports = {
       cacheTtlMs: 12 * 60 * 60 * 1000,
       circuitBreakerThreshold: 5,
       circuitBreakerCooldownMs: 15 * 60 * 1000
+    },
+    // M8a measurement foundations (docs/M8A_IMPLEMENTATION_NOTES.md): one
+    // governed call per source per calendar day of history. All free Google
+    // APIs (actualCostUsd 0); the limits only protect Google quota and stop a
+    // runaway loop. A run asks for at most 30 days per source, so 150/day
+    // allows a full 120-day backfill plus retries. Final data does not change,
+    // so a cached answer stays valid until its input (the date) changes
+    // (cacheTtlMs: null). Recent days carry a daily freshness key instead.
+    searchConsoleDailyHistory: {
+      maxRequestsPerBusinessPerDay: 150,
+      maxRequestsPerBusinessPerMonth: 600,
+      maxRequestsGlobalPerDay: 600,
+      maxRequestsGlobalPerMonth: 6000,
+      cacheTtlMs: null,
+      circuitBreakerThreshold: 3,
+      circuitBreakerCooldownMs: 30 * 60 * 1000
+    },
+    searchConsoleDailyGenerativeAi: {
+      maxRequestsPerBusinessPerDay: 150,
+      maxRequestsPerBusinessPerMonth: 600,
+      maxRequestsGlobalPerDay: 600,
+      maxRequestsGlobalPerMonth: 6000,
+      cacheTtlMs: null,
+      circuitBreakerThreshold: 3,
+      circuitBreakerCooldownMs: 30 * 60 * 1000
+    },
+    ga4DailyLandingPage: {
+      maxRequestsPerBusinessPerDay: 150,
+      maxRequestsPerBusinessPerMonth: 600,
+      maxRequestsGlobalPerDay: 600,
+      maxRequestsGlobalPerMonth: 6000,
+      cacheTtlMs: null,
+      circuitBreakerThreshold: 3,
+      circuitBreakerCooldownMs: 30 * 60 * 1000
     }
   }
 };
